@@ -1,0 +1,8 @@
+{
+  "prompt": "为微信公众号文章生成一张横版封面图，适合信息流传播和手机端预览。主题：AI 编程助手如何改变个人开发效率。画面应具有清晰主体、强视觉冲击力、干净背景、现代中文新媒体审美，构图为 16:9 横版，顶部和左右边缘留出安全边距，便于后期加标题文字；不要生成二维码、水印、品牌 logo、错别字或大段文字。",
+  "output_dir": "outputs/wechat_covers",
+  "model": "doubao-seedream-5.0-lite",
+  "size": "2K",
+  "output_format": "png",
+  "watermark": false
+}
