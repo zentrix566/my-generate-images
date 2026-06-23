@@ -14,8 +14,12 @@ AGENT_PLAN_BASE_URL = "https://ark.cn-beijing.volces.com/api/plan/v3"
 DEFAULT_MODEL = "doubao-seedream-5.0-lite"
 DEFAULT_SIZE = "2K"
 DEFAULT_FORMAT = "png"
-DEFAULT_IMAGES_DIR = Path("outputs/images")
-DEFAULT_WECHAT_COVERS_DIR = Path("outputs/wechat_covers")
+
+# 仓库根目录：python/my_generate_images/config.py -> parents[2]。
+# 输出目录用绝对路径，无论在哪个工作目录运行都落到根 outputs/ 下。
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_IMAGES_DIR = REPO_ROOT / "outputs" / "images"
+DEFAULT_WECHAT_COVERS_DIR = REPO_ROOT / "outputs" / "wechat_covers"
 
 
 @dataclass(frozen=True)
@@ -27,7 +31,7 @@ class ArkSettings:
 
 def load_settings(model: str | None = None, base_url: str | None = None) -> ArkSettings:
     if load_dotenv is not None:
-        load_dotenv()
+        load_dotenv(REPO_ROOT / ".env")
 
     api_key = os.getenv("AGENT_API_KEY")
     if not api_key:

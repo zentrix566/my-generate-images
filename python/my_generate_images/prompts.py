@@ -5,7 +5,8 @@ from pathlib import Path
 from string import Formatter
 from typing import Any
 
-DEFAULT_WECHAT_TEMPLATE_FILE = Path("prompts/wechat_cover_templates.json")
+# 模板文件位于 python/prompts/ 下，路径相对包目录计算，不依赖运行时工作目录。
+DEFAULT_WECHAT_TEMPLATE_FILE = Path(__file__).resolve().parent.parent / "prompts" / "wechat_cover_templates.json"
 
 
 class PromptTemplateError(ValueError):

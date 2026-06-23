@@ -1,0 +1,26 @@
+{
+  "name": "my-generate-images",
+  "version": "1.0.0",
+  "description": "基于火山引擎 Ark 的提示词扩写 + 生图工作台（Vue 3 + Express），附带 Python 辅助工具",
+  "type": "module",
+  "author": "zentrix566",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently -n server,web -c green,cyan \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "node server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "cross-env NODE_ENV=production node server/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "vue": "^3.4.27"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "vite": "^5.2.11"
+  }
+}

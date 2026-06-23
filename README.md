@@ -1,222 +1,196 @@
 # my-generate-images
 
-一个基于火山引擎 Ark Agent Plan 的本地生图小工具，用于根据提示词生成图片，并把图片与元数据统一保存到本地目录。
+一个基于火山引擎 Ark 的生图工作台：输入一句简短提示词，由大模型扩写成详细提示词，确认后一键生图，结果展示在网页上并自动保存到本地，文件名按「主题 + 时间」生成且**绝不覆盖**。
+
+主项目是 Vue 3 + Express 网页应用（仓库根目录，直接用 `npm` 运行）；`python/` 目录下保留了一套**辅助用**的 Python 命令行生图与公众号封面工具。
 
 ## 主要功能
 
-- 普通提示词生图，默认保存到 `outputs/images/`。
-- 微信公众号封面图生成，默认保存到 `outputs/wechat_covers/`。
-- 支持从 `prompts/wechat_cover_prompt.json` 读取完整公众号封面提示词。
-- 支持从 `prompts/wechat_cover_templates.json` 读取封面模板，并用主题动态生成提示词。
-- 每张图片都会生成同名 `.json` 元数据文件，记录 prompt、模型、尺寸、原始 URL、生成时间等信息。
-- 默认使用 Agent Plan 专属 Base URL：`https://ark.cn-beijing.volces.com/api/plan/v3`。
-- 默认模型：`doubao-seedream-5.0-lite`。
+- **网页工作台（主）**：简短提示词 →（`ark-code-latest`）扩写详细提示词 → 确认/编辑 → 一键生图 → 网页展示 + 保存到 `outputs/images/`。
+- **历史画廊**：网页展示 `outputs/images/` 下的全部历史图片，可随时回看。
+- **不覆盖保存**：文件名为 `时间戳-主题-随机后缀.png`，并生成同名 `.json` 元数据（记录 prompt、模型、尺寸、原始 URL、生成时间等）。
+- **Python 辅助工具**：命令行普通生图、微信公众号封面图（支持模板与风格），输出同样落到根 `outputs/` 下。
+- 默认生图模型 `doubao-seedream-5.0-lite`，默认 Base URL `https://ark.cn-beijing.volces.com/api/plan/v3`。
 
-## 运行方式
+## 环境配置
 
-### 1. 安装依赖
+网页版与 Python 工具**共用**仓库根目录的 `.env`。先从示例复制：
 
-创建并启用 Python 虚拟环境：
+```bash
+copy .env.example .env
+```
+
+然后编辑 `.env`，填入真实的火山引擎 Ark API Key：
+
+```env
+AGENT_API_KEY=你的_Agent_Plan_API_Key
+AGENT_BASE_URL=https://ark.cn-beijing.volces.com/api/plan/v3
+IMAGE_MODEL=doubao-seedream-5.0-lite
+CHAT_MODEL=ark-code-latest
+WEB_PORT=8787
+```
+
+各配置项说明：
+
+- `AGENT_API_KEY`：火山引擎 Ark API Key（必填）。
+- `AGENT_BASE_URL`：Ark Base URL，通常不用改。
+- `IMAGE_MODEL`：生图模型。
+- `CHAT_MODEL`：把简短提示词扩写成详细提示词的对话模型（OpenAI 兼容）。
+- `WEB_PORT`：网页版后端端口。
+
+## 网页版（主项目）
+
+### 使用流程
+
+1. 在网页输入一句简短提示词（主题 / 想法）。
+2. 点「生成详细提示词」，后端调用 `CHAT_MODEL` 扩写成详细的生图提示词。
+3. 在确认区可继续编辑提示词、填写主题（用于文件名）、选择尺寸与格式。
+4. 点「确认并生图」，后端调用生图模型并把图片保存到 `outputs/images/`，绝不覆盖。
+5. 网页展示本次生成的图片，下方「历史图片」展示全部历史结果。
+
+### 安装依赖
+
+在仓库根目录执行：
+
+```bash
+npm install
+```
+
+### 本地启动
+
+同时启动后端（Express）与前端（Vite）开发服务器，浏览器打开 http://localhost:5173 ：
+
+```bash
+npm run dev
+```
+
+### 构建产物
+
+构建前端到 `dist/`：
+
+```bash
+npm run build
+```
+
+以生产模式启动（由 Express 同时托管前端与接口，默认 http://localhost:8787 ）：
+
+```bash
+npm run build
+npm start
+```
+
+### 常用命令
+
+安装依赖：
+
+```bash
+npm install
+```
+
+启动前后端开发服务器：
+
+```bash
+npm run dev
+```
+
+仅启动后端接口服务：
+
+```bash
+npm run dev:server
+```
+
+仅启动前端开发服务器：
+
+```bash
+npm run dev:web
+```
+
+构建前端产物：
+
+```bash
+npm run build
+```
+
+## Python 辅助工具（python/）
+
+`python/` 下是命令行版的生图与公众号封面工具，复用根目录 `.env`，输出落到根 `outputs/`。可在任意工作目录运行，建议在仓库根目录下执行。
+
+### 安装依赖
+
+创建并启用虚拟环境：
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
 ```
 
-安装项目依赖：
+安装依赖：
 
 ```bash
-pip install -r requirements.txt
+pip install -r python/requirements.txt
 ```
-
-### 2. 配置 API Key
-
-复制示例配置文件：
-
-```bash
-copy .env.example .env
-```
-
-然后编辑 `.env`，填入真实的火山引擎 Ark Agent Plan API Key：
-
-```env
-AGENT_API_KEY=你的_Agent_Plan_API_Key
-```
-
-如果需要调整 Ark 地址或默认模型，可以修改 `.env` 中的配置：
-
-```env
-AGENT_BASE_URL=新的_base_url
-IMAGE_MODEL=新的模型名
-```
-
-也可以在命令行使用 `--base-url`、`--model` 临时覆盖。
-
-### 3. 本地启动
-
-普通提示词生图：
-
-```bash
-python generate_image.py "充满活力的特写编辑肖像，模特眼神犀利，头戴雕塑感帽子，色彩拼接丰富，Vogue 杂志封面美学"
-```
-
-使用模块入口生图：
-
-```bash
-set PYTHONPATH=src
-python -m my_generate_images generate "一只赛博朋克风格的橘猫，霓虹灯，电影感"
-```
-
-生成微信公众号封面图：
-
-```bash
-python generate_wechat_cover.py
-```
-
-传入文章主题生成微信公众号封面图：
-
-```bash
-python generate_wechat_cover.py "AI 编程助手如何改变个人开发效率"
-```
-
-### 4. 构建产物
-
-当前项目是 Python 脚本工具，没有独立的打包构建步骤。发布或交付前建议先运行语法检查：
-
-```bash
-python -m compileall src generate_image.py generate_wechat_cover.py
-```
-
-## 使用方式
 
 ### 普通生图
 
-直接传入提示词：
-
 ```bash
-python generate_image.py "提示词"
+python python/generate_image.py "充满活力的特写编辑肖像，模特眼神犀利，色彩拼接丰富，Vogue 杂志封面美学"
 ```
 
 带参数生成：
 
 ```bash
-python generate_image.py "提示词" --size 2K --format png --model doubao-seedream-5.0-lite
+python python/generate_image.py "一只赛博朋克风格的橘猫，霓虹灯，电影感" --size 2K --format png
 ```
 
 ### 微信公众号封面图
 
-最简单的用法是先编辑：
-
-```text
-prompts/wechat_cover_prompt.json
-```
-
-然后运行：
+编辑 `python/prompts/wechat_cover_prompt.json` 后直接运行：
 
 ```bash
-python generate_wechat_cover.py
+python python/generate_wechat_cover.py
 ```
 
-`prompts/wechat_cover_prompt.json` 示例：
-
-```json
-{
-  "prompt": "为微信公众号文章生成一张横版封面图，主题：AI 编程助手如何改变个人开发效率。...",
-  "output_dir": "outputs/wechat_covers",
-  "model": "doubao-seedream-5.0-lite",
-  "size": "2K",
-  "output_format": "png",
-  "watermark": false
-}
-```
-
-如果需要临时传入主题，可以这样运行：
+传入文章主题，按模板生成封面（输出到 `outputs/wechat_covers/`）：
 
 ```bash
-python generate_wechat_cover.py "AI 编程助手如何改变个人开发效率"
+python python/generate_wechat_cover.py "AI 编程助手如何改变个人开发效率"
 ```
-
-这种用法会从 `prompts/wechat_cover_templates.json` 读取模板，把主题包装成适合微信公众号横版封面的提示词，并保存到 `outputs/wechat_covers/`。
 
 指定模板风格：
 
 ```bash
-python generate_wechat_cover.py "AI 编程助手如何改变个人开发效率" --style tech
-python generate_wechat_cover.py "一次产品复盘" --style clean
-python generate_wechat_cover.py "大模型时代的个人选择" --style magazine
-python generate_wechat_cover.py "长期主义" --style minimal
+python python/generate_wechat_cover.py "AI 编程助手如何改变个人开发效率" --style tech
+python python/generate_wechat_cover.py "一次产品复盘" --style clean
+python python/generate_wechat_cover.py "大模型时代的个人选择" --style magazine
+python python/generate_wechat_cover.py "长期主义" --style minimal
 ```
 
-如果以后想换提示词，直接编辑：
+模板文件在 `python/prompts/wechat_cover_templates.json`，模板里用 `{topic}` 表示传入的主题。
 
-```text
-prompts/wechat_cover_templates.json
-```
-
-模板里用 `{topic}` 表示运行命令时传入的主题。
-
-也可以临时指定另一个模板文件：
+### 通过模块入口运行
 
 ```bash
-python generate_wechat_cover.py "文章主题" --template-file prompts/my_templates.json --style tech
-```
-
-## 常用命令
-
-安装依赖：
-
-```bash
-pip install -r requirements.txt
-```
-
-复制环境变量示例文件：
-
-```bash
-copy .env.example .env
-```
-
-运行普通生图脚本：
-
-```bash
-python generate_image.py "提示词"
-```
-
-运行微信公众号封面图脚本：
-
-```bash
-python generate_wechat_cover.py
-```
-
-通过模块入口运行普通生图命令：
-
-```bash
-set PYTHONPATH=src
+set PYTHONPATH=python
 python -m my_generate_images generate "提示词"
-```
-
-通过模块入口运行微信公众号封面图命令：
-
-```bash
-set PYTHONPATH=src
 python -m my_generate_images wechat-cover "文章主题"
 ```
 
-检查 Python 语法，不调用 API：
+### 检查 Python 语法（不调用 API）
 
 ```bash
-python -m compileall src generate_image.py generate_wechat_cover.py
+python -m compileall python
 ```
 
-## 常用参数
+### 常用参数
 
-- `--size`：传给 Ark 的尺寸参数，默认 `2K`。
+- `--size`：尺寸，默认 `2K`。
 - `--format`：输出格式，默认 `png`。
 - `--model`：模型名，默认 `doubao-seedream-5.0-lite`。
 - `--base-url`：覆盖 Ark Base URL。
-- `--watermark`：请求带水印图片，默认不加水印。
+- `--watermark`：请求带水印图片，默认不加。
 - `--output-dir`：自定义保存目录。
-- `--style`：公众号封面模板风格，仅 `wechat-cover` 命令可用。
-- `--template-file`：公众号封面模板 JSON 文件，仅 `wechat-cover` 命令可用。
+- `--style`：公众号封面模板风格（仅 `wechat-cover`）。
+- `--template-file`：公众号封面模板 JSON 文件（仅 `wechat-cover`）。
 
 ## 输出文件
 
@@ -239,22 +213,27 @@ outputs/wechat_covers/
 ## 目录结构
 
 ```text
-src/my_generate_images/      核心 Python 包，包含配置、命令行入口、提示词处理和生图逻辑
-prompts/                     提示词与微信公众号封面模板
-outputs/images/              普通生图输出目录
-outputs/wechat_covers/       微信公众号封面图输出目录
-generate_image.py            普通生图快捷入口
-generate_wechat_cover.py     微信公众号封面图快捷入口
-requirements.txt             Python 依赖列表
-.env.example                 环境变量示例文件
+package.json            Node 主项目配置，根目录直接 npm install / run dev
+vite.config.js          Vite 配置，dev 下把 /api、/images 代理到 Express
+index.html              前端入口 HTML
+src/                    Vue 3 前端（App.vue、components/、main.js、style.css）
+server/                 Express 后端（index.js 路由、ark.js 调用 Ark、storage.js 保存）
+python/                 辅助：Python 命令行生图与公众号封面工具
+  my_generate_images/   核心 Python 包（配置、命令行、提示词、生图逻辑）
+  prompts/              提示词与公众号封面模板
+  generate_image.py     普通生图快捷入口
+  generate_wechat_cover.py  公众号封面快捷入口
+  requirements.txt      Python 依赖列表
+outputs/images/         生图输出目录（网页版与 Python 共用）
+outputs/wechat_covers/  公众号封面输出目录
+.env.example            环境变量示例文件
 ```
 
 ## 注意事项
 
-- 图片 URL 会被立即下载成本地文件，避免以后 URL 失效找不到图。
-- 程序不会自动清理 `outputs/` 目录；如果需要清理，请手动备份后再删除。
-- `.json` 元数据不会保存 API Key。
-- 真实 `.env` 文件不能提交到版本库。
+- 图片 URL 会被立即下载成本地文件，避免日后 URL 失效。
+- 程序不会自动清理 `outputs/`，如需清理请手动备份后再删。
+- `.json` 元数据不保存 API Key；真实 `.env` 不能提交到版本库。
 
 ## 作者
 

@@ -4,13 +4,13 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from my_generate_images.cli import main
 from my_generate_images.config import DEFAULT_FORMAT, DEFAULT_MODEL, DEFAULT_SIZE, DEFAULT_WECHAT_COVERS_DIR
 from my_generate_images.generator import generate_and_save_image
 
-PROMPT_FILE = Path("prompts/wechat_cover_prompt.json")
+PROMPT_FILE = Path(__file__).resolve().parent / "prompts" / "wechat_cover_prompt.json"
 
 
 def run_from_prompt_file(prompt_file: Path = PROMPT_FILE) -> int:
