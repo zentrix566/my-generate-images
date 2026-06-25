@@ -253,3 +253,9 @@ button:disabled {
   color: var(--muted);
   font-size: 13px;
 }
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 8px;
+}

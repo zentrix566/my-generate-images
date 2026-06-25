@@ -86,9 +86,21 @@ app.get('/api/images', async (_req, res) => {
 // 生产模式下托管打包后的前端。
 const distDir = path.join(WEB_ROOT, 'dist')
 if (existsSync(distDir)) {
-  app.use(express.static(distDir))
+  app.use(
+    express.static(distDir, {
+      maxAge: 0,
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+        res.setHeader('Pragma', 'no-cache')
+        res.setHeader('Expires', '0')
+      },
+    })
+  )
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/images')) return next()
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+    res.setHeader('Pragma', 'no-cache')
+    res.setHeader('Expires', '0')
     res.sendFile(path.join(distDir, 'index.html'))
   })
 }
