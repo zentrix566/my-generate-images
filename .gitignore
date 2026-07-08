@@ -37,6 +37,8 @@ logs/
 # Generated images and metadata
 outputs/images/*
 !outputs/images/.gitkeep
+outputs/metadata/*
+!outputs/metadata/.gitkeep
 outputs/wechat_covers/*
 !outputs/wechat_covers/.gitkeep
 

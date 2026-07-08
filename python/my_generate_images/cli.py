@@ -36,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
             output_format=args.output_format,
             watermark=args.watermark,
             base_url=args.base_url,
+            metadata_dir=args.output_dir / "metadata",
         )
     else:  # pragma: no cover - argparse prevents this
         parser.error("Unknown command")

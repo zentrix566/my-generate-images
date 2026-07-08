@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import json
-import re
-import uuid
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -23,14 +21,15 @@ class ImageGenerationResult:
 
 def generate_and_save_image(
     prompt: str,
-    output_dir: Path,
+    image_dir: Path,
     *,
     model: str | None = None,
     size: str = DEFAULT_SIZE,
     output_format: str = DEFAULT_FORMAT,
     watermark: bool = False,
     base_url: str | None = None,
-) -> ImageGenerationResult:
+    metadata_dir: Path | None = None,
+) -&gt; ImageGenerationResult:
     settings = load_settings(model=model, base_url=base_url)
     image_url, response_summary = request_image_url(
         settings=settings,
@@ -40,10 +39,15 @@ def generate_and_save_image(
         watermark=watermark,
     )
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    stem = build_file_stem(prompt)
-    image_path = output_dir / f"{stem}.{output_format}"
-    metadata_path = output_dir / f"{stem}.json"
+    image_dir.mkdir(parents=True, exist_ok=True)
+    # 默认元数据目录放在图片目录的同级 metadata 目录下，实现 png/json 分离存放
+    if metadata_dir is None:
+        metadata_dir = image_dir.parent / "metadata"
+    metadata_dir.mkdir(parents=True, exist_ok=True)
+
+    stem = build_file_stem()
+    image_path = image_dir / f"{stem}.{output_format}"
+    metadata_path = metadata_dir / f"{stem}.json"
 
     download_image(image_url, image_path)
 
@@ -79,7 +83,7 @@ def request_image_url(
     size: str,
     output_format: str,
     watermark: bool,
-) -> tuple[str, dict[str, Any]]:
+) -&gt; tuple[str, dict[str, Any]]:
     try:
         from volcenginesdkarkruntime import Ark
     except ImportError as error:
@@ -108,7 +112,7 @@ def request_image_url(
     return image_url, summarize_response(response)
 
 
-def download_image(image_url: str, image_path: Path) -> None:
+def download_image(image_url: str, image_path: Path) -&gt; None:
     temporary_path = image_path.with_suffix(image_path.suffix + ".download")
 
     try:
@@ -125,22 +129,11 @@ def download_image(image_url: str, image_path: Path) -> None:
         raise
 
 
-def build_file_stem(prompt: str) -> str:
-    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    slug = slugify(prompt)[:40].strip("-") or "image"
-    suffix = uuid.uuid4().hex[:8]
-    return f"{timestamp}-{slug}-{suffix}"
+def build_file_stem() -&gt; str:
+    return datetime.now().strftime("%Y%m%d-%H%M%S")
 
 
-def slugify(text: str) -> str:
-    text = text.lower().strip()
-    text = re.sub(r"\s+", "-", text)
-    text = re.sub(r"[^\w\-\u4e00-\u9fff]+", "", text)
-    text = re.sub(r"-+", "-", text)
-    return text
-
-
-def summarize_response(response: Any) -> dict[str, Any]:
+def summarize_response(response: Any) -&gt; dict[str, Any]:
     if hasattr(response, "model_dump"):
         return response.model_dump(mode="json")
     if hasattr(response, "dict"):
@@ -150,7 +143,7 @@ def summarize_response(response: Any) -> dict[str, Any]:
     return {"repr": repr(response)}
 
 
-def _jsonable(value: Any) -> Any:
+def _jsonable(value: Any) -&gt; Any:
     if isinstance(value, dict):
         return {str(key): _jsonable(item) for key, item in value.items()}
     if isinstance(value, list | tuple):
