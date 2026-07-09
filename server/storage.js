@@ -11,7 +11,7 @@ export const METADATA_DIR = path.join(REPO_ROOT, 'outputs', 'metadata')
 // 文件名：仅使用时间戳，简洁明了。
 export function buildFileStem() {
   const now = new Date()
-  const pad = (n) =&gt; String(n).padStart(2, '0')
+  const pad = (n) => String(n).padStart(2, '0')
   return (
     `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}` +
     `-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`
@@ -49,8 +49,8 @@ export async function listImages() {
     return []
   }
 
-  const imageFiles = entries.filter((name) =&gt; /\.(png|jpe?g|webp)$/i.test(name))
-  imageFiles.sort((a, b) =&gt; (a &lt; b ? 1 : a &gt; b ? -1 : 0))
+  const imageFiles = entries.filter((name) => /\.(png|jpe?g|webp)$/i.test(name))
+  imageFiles.sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
 
   const results = []
   for (const filename of imageFiles) {
